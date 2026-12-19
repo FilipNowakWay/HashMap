@@ -37,10 +37,6 @@ class HashMap {
     }
   }
 
-  //   reHash() {
-  //     console.log("reHashing!");
-  //   }
-
   set(key, value) {
     this.checkCapacity();
     const index = this.hash(key);
