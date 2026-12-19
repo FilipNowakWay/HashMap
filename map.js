@@ -24,19 +24,26 @@ class HashMap {
     }
   }
 
-  //   checkCapacity() {
-  //     if (this.#size > this.capacity * this.loadFactor) {
-  //       console.log("bucket too big!!");
-  //     }
-  //   }
+  checkCapacity() {
+    if (this.#size >= this.capacity * this.loadFactor) {
+      const oldEntries = this.entries();
+      this.buckets = new Array(this.capacity);
+      this.#size = 0;
+      this.capacity *= 2;
+
+      for (const [key, value] of oldEntries) {
+        this.set(key, value);
+      }
+    }
+  }
 
   //   reHash() {
   //     console.log("reHashing!");
   //   }
 
   set(key, value) {
+    this.checkCapacity();
     const index = this.hash(key);
-    this.checkOutOfBounds(index);
 
     if (!this.buckets[index]) {
       this.buckets[index] = [];
@@ -77,32 +84,35 @@ class HashMap {
     const item = this.buckets[index];
 
     if (item !== undefined) {
-      for (let entry of this.buckets[index]) {
+      for (let entry of item) {
         if (entry.key === key) {
           return true;
-        } else {
-          return false;
         }
       }
-    } else {
-      return false;
     }
+
+    return false;
   }
 
   remove(key) {
     const index = this.hash(key);
-    const item = this.buckets[index];
+    const bucket = this.buckets[index];
 
-    if (item === undefined) {
-      return false;
-    } else {
-      this.buckets.splice(index, 1);
-      this.#size--;
+    if (!bucket) return false;
+
+    for (let i = 0; i < bucket.length; i++) {
+      if (bucket[i].key === key) {
+        bucket.splice(i, 1);
+        this.#size--;
+        return true;
+      }
     }
+
+    return false;
   }
 
   clear() {
-    this.buckets.length = 0;
+    this.buckets = new Array(this.capacity);
     this.#size = 0;
   }
 
@@ -157,14 +167,10 @@ test.set("ice cream", "white");
 test.set("jacket", "blue");
 test.set("kite", "pink");
 test.set("lion", "golden");
-// console.log(test.length());
-// console.log(test.bucket);
-// console.log(test.get("banana"));
-// console.log(test.get("bana"));
-// console.log(test.has("banana"));
-// // console.log(test.has("bana"));
-// test.remove("banana");
-// console.log(test.length());
-// console.log(test.keys());
-console.log(test.values());
-console.log(test.entries());
+test.set("moon", "silver");
+
+console.log(test.length()); // 13
+console.log(test.capacity); // 32
+console.log(test.get("moon")); // "silver"
+console.log(test.has("banana")); // true
+console.log(test.has("nonexistent")); // false
